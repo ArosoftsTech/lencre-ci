@@ -2,6 +2,7 @@
 .vscode/
 .idea/
 .claude/
+.gemini/
 
 # Ignore big archives and binaries
 redis.zip
@@ -12,7 +13,15 @@ lencre-ai-service/venv/
 lencre-ai-service/__pycache__/
 *.pyc
 
-# Keep other ignores separated in their respective folders
-
+# Sensitive files - NEVER commit
 **/.env
 .env
+*.sql
+git tokken acces.txt
+
+# Keep other ignores separated in their respective folders
+*.zip
+deploy-frontend/
+lencre-app/deploy-frontend-final/
+*.php
+!lencre-api/**/*.php

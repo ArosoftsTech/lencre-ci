@@ -52,10 +52,14 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'www.lavieenrose.com',
       },
-      /* 
-       * AJOUTER ICI VOTRE DOMAINE DE PRODUCTION POUR LES IMAGES 
-       * Exemple: { protocol: 'https', hostname: 'api.lencre.ci' }
-       */
+      {
+        protocol: 'https',
+        hostname: 'lencre.ci',
+      },
+      {
+        protocol: 'https',
+        hostname: 'api.lencre.ci',
+      },
     ],
     // Support modern formats
     formats: ['image/webp'],
