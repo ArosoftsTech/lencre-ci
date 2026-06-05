@@ -847,3 +847,46 @@
 .admin-notifications__footer a:hover {
   text-decoration: underline;
 }
+
+.admin-notifications__mute {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-right: 0.5rem;
+  color: #475569;
+  transition: all 0.2s;
+  padding: 0;
+}
+
+.admin-notifications__mute:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.admin-notifications__mute:focus-visible {
+  outline: 2px solid #C1121F;
+  outline-offset: 2px;
+}
+
+.admin-notifications__mute--off {
+  color: #ef4444;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.admin-notifications__mute--off:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.admin-notifications__mute-icon {
+  display: block;
+}
