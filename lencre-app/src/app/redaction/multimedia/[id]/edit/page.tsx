@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { redactionFetch } from '@/lib/redactionAuth';
-import MultimediaForm from '@/components/admin/MultimediaForm';
+import MultimediaForm from '@/components/shared/MultimediaForm';
 
 export default function RedactionEditMultimediaPage() {
   const params = useParams();

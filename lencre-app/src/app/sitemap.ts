@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getCategories, getArticles } from '@/lib/api';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * Sitemap Dynamique — L'Encre
  * 

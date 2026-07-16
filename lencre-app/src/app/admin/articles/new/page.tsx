@@ -1,6 +1,6 @@
 'use client';
 
-import ArticleForm from '@/components/admin/ArticleForm';
+import ArticleForm from '@/components/shared/ArticleForm';
 
 export default function NewArticlePage() {
   return (

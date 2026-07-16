@@ -38,20 +38,53 @@ export interface CompanyProfile {
   active_offers_count?: number;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api/v1';
+const isServer = typeof window === 'undefined';
 
-export async function getArticles(params?: { category?: string; author_id?: number; search?: string }): Promise<PaginatedResponse<Article>> {
+const API_URL = isServer
+  ? (process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000/api/v1')
+  : (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000/api/v1');
+
+// Debug: log API URL au démarrage du serveur
+if (isServer) {
+  console.log('[API] NEXT_PUBLIC_API_URL =', process.env.NEXT_PUBLIC_API_URL);
+  console.log('[API] INTERNAL_API_URL =', process.env.INTERNAL_API_URL);
+  console.log('[API] API_URL résolu (serveur) =', API_URL);
+}
+
+// ──────────────────────────────────────────────
+// Configuration ISR
+// ──────────────────────────────────────────────
+// Articles : revalidation toutes les 60s
+// Articles individuels : revalidation toutes les 30s (on peut publier un article à tout moment)
+// Offres d'emploi : revalidation toutes les 120s (moins critique)
+// Multimédia : revalidation toutes les 300s (change rarement)
+// Tags : permettent la revalidation on-demand depuis le backend
+
+const REVALIDATE_ARTICLES_LIST = 60;
+const REVALIDATE_ARTICLE_DETAIL = 30;
+const REVALIDATE_JOB_LIST = 120;
+const REVALIDATE_JOB_DETAIL = 60;
+const REVALIDATE_MULTIMEDIA = 300;
+const REVALIDATE_CATEGORIES = 300;
+
+export async function getArticles(params?: { category?: string; author_id?: number; search?: string; page?: number }): Promise<PaginatedResponse<Article>> {
   try {
     const urlParams = new URLSearchParams();
     if (params?.category) urlParams.append('category', params.category);
     if (params?.author_id) urlParams.append('author_id', params.author_id.toString());
     if (params?.search) urlParams.append('search', params.search);
+    if (params?.page) urlParams.append('page', params.page.toString());
 
-    const response = await fetch(`${API_URL}/articles?${urlParams.toString()}`, {
-      next: { revalidate: 60 },
+    const url = `${API_URL}/articles?${urlParams.toString()}`;
+    console.log('[API] getArticles → fetch:', url);
+    const response = await fetch(url, {
+      next: { revalidate: REVALIDATE_ARTICLES_LIST, tags: ['articles'] },
     });
 
-    if (!response.ok) return { data: [], current_page: 1, last_page: 1, per_page: 10, total: 0 };
+    if (!response.ok) {
+      console.error('[API] getArticles → HTTP', response.status, response.statusText);
+      return { data: [], current_page: 1, last_page: 1, per_page: 10, total: 0 };
+    }
     return response.json();
   } catch (error) {
     console.error('getArticles error:', error);
@@ -62,7 +95,7 @@ export async function getArticles(params?: { category?: string; author_id?: numb
 export async function getTrendingArticles(): Promise<Article[]> {
   try {
     const response = await fetch(`${API_URL}/articles/trending`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_ARTICLES_LIST, tags: ['articles', 'trending'] },
     });
     if (!response.ok) return [];
     return response.json();
@@ -75,7 +108,7 @@ export async function getTrendingArticles(): Promise<Article[]> {
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
   try {
     const response = await fetch(`${API_URL}/articles/${slug}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_ARTICLE_DETAIL, tags: [`article-${slug}`, 'articles'] },
     });
     if (!response.ok) return null;
     return response.json();
@@ -88,7 +121,7 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
 export async function getCategories(): Promise<Category[]> {
   try {
     const response = await fetch(`${API_URL}/categories`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: REVALIDATE_CATEGORIES, tags: ['categories'] },
     });
     if (!response.ok) return [];
     return response.json();
@@ -117,7 +150,7 @@ export async function getJobOffers(params?: {
     if (params?.page) urlParams.append('page', params.page.toString());
 
     const response = await fetch(`${API_URL}/job-offers?${urlParams.toString()}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_JOB_LIST, tags: ['job-offers'] },
     });
 
     if (!response.ok) return { data: [], current_page: 1, last_page: 1, per_page: 10, total: 0 };
@@ -130,7 +163,7 @@ export async function getJobOffers(params?: {
 
 export async function getJobOfferStats(): Promise<{ total_active: number, by_type: Record<string, number> }> {
   const response = await fetch(`${API_URL}/job-offers/stats`, {
-    next: { revalidate: 60 },
+    next: { revalidate: REVALIDATE_JOB_LIST, tags: ['job-offers'] },
   });
   if (!response.ok) throw new Error('Failed to fetch job offer stats');
   return response.json();
@@ -143,7 +176,7 @@ export async function getCompanyProfiles(featuredOnly = false): Promise<CompanyP
     if (featuredOnly) url.searchParams.append('featured_only', '1');
 
     const response = await fetch(url.toString(), {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_JOB_LIST, tags: ['company-profiles'] },
     });
     if (!response.ok) return [];
     return response.json();
@@ -156,7 +189,7 @@ export async function getCompanyProfiles(featuredOnly = false): Promise<CompanyP
 export async function getCompanyProfileBySlug(slug: string): Promise<{ company: CompanyProfile; offers: JobOffer[] } | null> {
   try {
     const response = await fetch(`${API_URL}/company-profiles/${slug}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_JOB_DETAIL, tags: [`company-${slug}`, 'company-profiles'] },
     });
     if (!response.ok) return null;
     return response.json();
@@ -169,7 +202,7 @@ export async function getCompanyProfileBySlug(slug: string): Promise<{ company: 
 export async function getJobOfferBySlug(slug: string): Promise<JobOffer | null> {
   try {
     const response = await fetch(`${API_URL}/job-offers/${slug}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_JOB_DETAIL, tags: [`job-${slug}`, 'job-offers'] },
     });
     if (!response.ok) return null;
     return response.json();
@@ -194,10 +227,12 @@ export async function getMultimedia(params?: {
     if (params?.per_page) urlParams.append('per_page', params.per_page.toString());
 
     const response = await fetch(`${API_URL}/multimedia?${urlParams.toString()}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_MULTIMEDIA, tags: ['multimedia'] },
     });
 
-    if (!response.ok) return { data: [], current_page: 1, last_page: 1, per_page: 15, total: 0 };
+    if (!response.ok) {
+      return { data: [], current_page: 1, last_page: 1, per_page: 15, total: 0 };
+    }
     return response.json();
   } catch (error) {
     console.error('getMultimedia error:', error);
@@ -208,7 +243,7 @@ export async function getMultimedia(params?: {
 export async function getMultimediaBySlug(slug: string): Promise<Multimedia | null> {
   try {
     const response = await fetch(`${API_URL}/multimedia/${slug}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: REVALIDATE_MULTIMEDIA, tags: [`multimedia-${slug}`, 'multimedia'] },
     });
     if (!response.ok) return null;
     return response.json();

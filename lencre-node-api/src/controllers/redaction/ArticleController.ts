@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { supabase } from '../../supabase';
 import { AuthRequest } from '../../middleware/auth';
 import slugify from 'slugify';
+import { triggerRevalidation } from '../../utils/revalidation';
 
 export const getMyArticles = async (req: AuthRequest, res: Response) => {
   try {
@@ -95,6 +96,11 @@ export const createArticle = async (req: AuthRequest, res: Response) => {
         ]);
     } catch (e) { console.warn('Activity log failed', e); }
 
+    // Revalidation ISR : si l'article est directement soumis pour review, pré-invalider le cache
+    if (submit_for_review) {
+      triggerRevalidation({ tags: ['articles'] });
+    }
+
     res.status(201).json(article);
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -142,7 +148,49 @@ export const updateArticle = async (req: AuthRequest, res: Response) => {
       }
     ]);
 
+    // Revalidation ISR
+    if (article.status === 'review_pending' || article.status === 'draft') {
+      triggerRevalidation({ tags: ['articles'] });
+    }
+
     res.json(article);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const submitArticle = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user;
+    const { id } = req.params;
+
+    // Verify ownership
+    const { data: existing } = await (supabase.from('articles').select('author_id, status').eq('id', parseInt(id as string)).single() as any);
+    if (!existing || existing.author_id !== user.id) {
+        return res.status(404).json({ error: 'Article not found' });
+    }
+
+    if (existing.status === 'review_pending') {
+        return res.status(400).json({ error: 'Article déjà soumis pour relecture' });
+    }
+
+    if (existing.status === 'published') {
+        return res.status(400).json({ error: 'Article déjà publié' });
+    }
+
+    const { data: article, error } = await (supabase
+      .from('articles')
+      .update({
+        status: 'review_pending',
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', parseInt(id as string))
+      .select()
+      .single() as any);
+
+    if (error) throw error;
+
+    res.json({ message: 'Article soumis pour relecture', article });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

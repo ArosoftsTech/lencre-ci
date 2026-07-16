@@ -21,7 +21,7 @@ export function useNotifications() {
     setLoading(true);
     try {
       // Fetch articles pending review
-      const articlesRes = await adminFetch('/articles?status=review_pending&per_page=10');
+      const articlesRes = await adminFetch('/articles/admin?status=review_pending&per_page=10');
       const articlesData = await articlesRes.json();
       
       const articles: PendingItem[] = (articlesData.data || []).map((a: any) => ({

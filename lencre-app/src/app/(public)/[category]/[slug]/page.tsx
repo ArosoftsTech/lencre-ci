@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,11 +23,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Article introuvable — L'Encre" };
   }
 
+  const siteUrl = 'https://lencre.ci';
+  const articleUrl = `${siteUrl}/${params.category}/${params.slug}`;
+
   return {
     title: `${article.title} — L'Encre`,
-    description: article.excerpt,
+    description: article.excerpt || article.meta_description || '',
     openGraph: {
-      images: [article.featured_image],
+      type: 'article',
+      url: articleUrl,
+      title: article.title,
+      description: article.excerpt || article.meta_description || '',
+      siteName: "L'Encre",
+      locale: 'fr_FR',
+      images: article.featured_image
+        ? [{ url: article.featured_image, width: 1200, height: 630, alt: article.title }]
+        : [],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: article.title,
+      description: article.excerpt || article.meta_description || '',
+      images: article.featured_image ? [article.featured_image] : [],
     },
   };
 }
@@ -41,9 +58,14 @@ export default async function ArticlePage({ params }: Props) {
     console.error("Erreur lors de la récupération de l'article:", error);
   }
 
-  // 2. Erreur 404 si non trouvé ou si l'URL /categorie/ ne match pas sa vraie catégorie
-  if (!article || article.category.slug !== params.category) {
+  // 2. Si l'article existe mais que la catégorie dans l'URL ne correspond pas
+  //    à sa vraie catégorie, on redirige vers la bonne URL (301).
+  //    Ça couvre les cas de liens internes insérés avec /articles/slug ou /posts/slug.
+  if (!article) {
     notFound();
+  }
+  if (article.category.slug !== params.category) {
+    redirect(`/${article.category.slug}/${article.slug}`);
   }
 
   // 3. Articles recommandés (les plus lus / tendances) pour la sidebar
@@ -130,13 +152,15 @@ export default async function ArticlePage({ params }: Props) {
 
         {/* Colonne Latérale (30%) */}
         <aside className="article-page__sidebar">
-          {/* Espace Pub */}
+          {/* Espace Pub — Désactivé temporairement (réactivable en décommentant les blocs ci-dessous) */}
+          {/*
           <div className="article-page__ad">
             <span className="article-page__ad-label">Publicité</span>
             <div className="article-page__ad-placeholder">
               <p>Espace Publicitaire<br/>300x250</p>
             </div>
           </div>
+          */}
 
           {/* Trending */}
           <div className="article-page__trending">
@@ -153,13 +177,15 @@ export default async function ArticlePage({ params }: Props) {
             </div>
           </div>
           
-          {/* Espace Pub Vertical */}
+          {/* Espace Pub Vertical — Désactivé temporairement */}
+          {/*
           <div className="article-page__ad article-page__ad--sticky">
             <span className="article-page__ad-label">Publicité</span>
             <div className="article-page__ad-placeholder article-page__ad-placeholder--tall">
               <p>Espace Publicitaire<br/>300x600</p>
             </div>
           </div>
+          */}
         </aside>
       </div>
     </main>

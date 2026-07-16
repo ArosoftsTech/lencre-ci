@@ -1,0 +1,114 @@
+# ---------------------------------------------------------------------------
+# .htaccess — Lencre.ci (cPanel Node.js)
+# Apache reverse proxy configuration for Next.js production build
+# Node.js app runs on port 3005 via app.js
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# HTTPS REDIRECT
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# STATIC ASSETS CACHING
+# ---------------------------------------------------------------------------
+# Next.js fingerprinted assets (/_next/static/*) — cache immutable
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#i">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # Images
+  ExpiresByType image/webp    "access plus 1 year"
+  ExpiresByType image/png     "access plus 1 year"
+  ExpiresByType image/jpeg    "access plus 1 year"
+  ExpiresByType image/gif     "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon  "access plus 1 year"
+
+  # Fonts
+  ExpiresByType font/woff2    "access plus 1 year"
+  ExpiresByType font/woff     "access plus 1 year"
+
+  # CSS & JS (fingerprinted by Next.js)
+  ExpiresByType text/css       "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+
+  # Robots, favicon
+  ExpiresByType text/plain     "access plus 1 day"
+
+  # HTML (no cache — Next.js handles SSR/ISR)
+  ExpiresByType text/html      "access plus 0 seconds"
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# GZIP COMPRESSION
+# ---------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/xml text/xml image/svg+xml
+
+  BrowserMatch ^Mozilla/4 gzip-only-text/html
+  BrowserMatch ^Mozilla/4\.0[678] no-gzip
+  BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+
+  Header append Vary User-Agent
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# SECURITY HEADERS
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-XSS-Protection "1; mode=block"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # HSTS (uncomment once HTTPS is verified working)
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# BLOCK SENSITIVE FILES
+# ---------------------------------------------------------------------------
+# Block all dotfiles (.env, .git, .htaccess itself, etc.)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# Block specific sensitive files in root
+<FilesMatch "^(package\.json|package-lock\.json|tsconfig\.json|next\.config\.mjs|vite\.config\.ts|vitest\.config\.ts)$">
+  Require all denied
+</FilesMatch>
+
+# Block sensitive extensions
+<FilesMatch "\.(env\.|log|lock|md|yml|yaml)$">
+  Require all denied
+</FilesMatch>
+
+# Block node_modules directory
+<IfModule mod_rewrite.c>
+  RewriteRule ^node_modules/ - [F,L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# DIRECTORY INDEX
+# ---------------------------------------------------------------------------
+DirectoryIndex disabled
+
+# ---------------------------------------------------------------------------
+# CORS HEADERS
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+  <FilesMatch "\.(xml)$">
+    Header always set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>

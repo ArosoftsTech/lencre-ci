@@ -27,6 +27,10 @@ export interface Article {
   category: Category;
   author: Author;
   shares_count: number;
+  // Champs SEO (optionnels)
+  meta_title?: string | null;
+  meta_description?: string | null;
+  meta_keywords?: string[] | null;
 }
 
 export interface Multimedia {

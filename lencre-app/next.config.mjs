@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
   images: {
     // Allow placeholder images from picsum.photos and local/production API
     remotePatterns: [
@@ -59,6 +58,56 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'api.lencre.ci',
+      },
+      {
+        protocol: 'https',
+        hostname: 'zmvmviiyzfzkjkfqqosa.supabase.co',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.supabase.co',
+      },
+      {
+        protocol: 'https',
+        hostname: 'odysseedelaterre.fr',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.odysseedelaterre.fr',
+      },
+      // Stock photo providers
+      {
+        protocol: 'https',
+        hostname: 'media.istockphoto.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.istockphoto.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.gettyimages.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.shutterstock.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.pexels.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.pexels.com',
+      },
+      // Generic wildcard for any https image (broad fallback)
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+      {
+        protocol: 'http',
+        hostname: '**',
       },
     ],
     // Support modern formats

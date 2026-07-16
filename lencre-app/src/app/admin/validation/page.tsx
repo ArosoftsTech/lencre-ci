@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { adminFetch } from '@/lib/auth';
-import ActionModal from '@/components/admin/ActionModal';
+import ActionModal from '@/components/shared/ActionModal';
 
 interface Article {
   id: number;
@@ -44,7 +44,7 @@ export default function AdminValidationPage() {
   const loadPendingArticles = async (isRefreshing = false) => {
     if (!isRefreshing) setLoading(true);
     try {
-      const res = await adminFetch('/articles?status=review_pending&per_page=50');
+      const res = await adminFetch('/articles/admin?status=review_pending&per_page=50');
       const data = await res.json();
       setArticles(data.data || []);
     } catch (err) {

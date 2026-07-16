@@ -50,8 +50,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: 'Articles', href: '/admin/articles', icon: '📝' },
     { label: 'Validation', href: '/admin/validation', icon: '⚖️' },
     { label: 'Multimédia', href: '/admin/multimedia', icon: '🎬' },
-    { label: 'Offres d\'emploi', href: '/admin/job-offers', icon: '💼' },
-    { label: 'Entreprises', href: '/admin/companies', icon: '🏢' },
+    // { label: 'Offres d\'emploi', href: '/admin/job-offers', icon: '💼' }, // Désactivé — section offres d'emploi supprimée
+    // { label: 'Entreprises', href: '/admin/companies', icon: '🏢' },       // Désactivé — section offres d'emploi supprimée
     { label: 'Rédacteurs', href: '/admin/users', icon: '👥' },
     { label: 'Catégories', href: '/admin/categories', icon: '📂' },
     { label: 'Médias', href: '/admin/media', icon: '🖼️' },

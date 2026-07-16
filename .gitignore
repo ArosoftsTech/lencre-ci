@@ -25,3 +25,13 @@ deploy-frontend/
 lencre-app/deploy-frontend-final/
 *.php
 !lencre-api/**/*.php
+
+# Local untracked items
+acli.exe
+node_modules/
+nul
+the-delegation/
+~/
+lencre-app/public/api_errors.log
+*.log
+

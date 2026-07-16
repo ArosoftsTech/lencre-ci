@@ -180,6 +180,18 @@
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
+.article-page__body a {
+  color: #C1121F;
+  font-weight: 700;
+  text-decoration: underline;
+  transition: color 0.15s;
+}
+
+.article-page__body a:hover {
+  color: #2563eb;
+}
+
+
 /* Tags */
 .article-page__tags {
   margin-top: 3rem;

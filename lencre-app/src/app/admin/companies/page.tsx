@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { adminFetch } from '@/lib/auth';
-import ConfirmModal from '@/components/admin/ConfirmModal';
+import ConfirmModal from '@/components/shared/ConfirmModal';
 import Image from 'next/image';
 
 interface Company {

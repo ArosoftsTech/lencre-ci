@@ -1,6 +1,7 @@
 'use client';
 
-import RedactionArticleForm from '@/components/redaction/ArticleForm';
+import ArticleForm from '@/components/shared/ArticleForm';
+import { redactionFetch } from '@/lib/redactionAuth';
 
 export default function RedactionNewArticlePage() {
   return (
@@ -8,7 +9,11 @@ export default function RedactionNewArticlePage() {
       <div className="cms-header">
         <h1>Rédiger un nouvel article</h1>
       </div>
-      <RedactionArticleForm />
+      <ArticleForm
+        mode="redaction"
+        fetchFn={(endpoint, options) => redactionFetch(`/redaction${endpoint}`, options)}
+        redirectPath="/redaction/articles"
+      />
     </div>
   );
 }

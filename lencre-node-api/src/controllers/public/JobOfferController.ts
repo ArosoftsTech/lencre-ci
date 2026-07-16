@@ -9,9 +9,21 @@ export const getJobOffers = async (req: Request, res: Response) => {
 
     let query = supabase
       .from('job_offers')
-      .select('*, author:users(id, name, email)', { count: 'exact' })
-      .eq('status', 'published')
-      .order('published_at', { ascending: false });
+      .select('*, author:users(id, name, email)', { count: 'exact' });
+
+    if (req.query.show_all !== '1' && req.query.show_all !== 'true') {
+      query = query.eq('status', 'published');
+    }
+
+    if (req.query.status) {
+      query = query.eq('status', req.query.status as string);
+    }
+
+    if (req.query.show_all === '1' || req.query.show_all === 'true') {
+      query = query.order('created_at', { ascending: false });
+    } else {
+      query = query.order('published_at', { ascending: false });
+    }
 
     if (req.query.type) {
       query = query.eq('type', req.query.type as string);

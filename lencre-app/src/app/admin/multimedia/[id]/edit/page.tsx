@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { adminFetch } from '@/lib/auth';
-import MultimediaForm from '@/components/admin/MultimediaForm';
+import MultimediaForm from '@/components/shared/MultimediaForm';
 
 export default function AdminEditMultimediaPage() {
   const params = useParams();

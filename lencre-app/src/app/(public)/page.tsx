@@ -5,6 +5,9 @@ import HeroCarousel from '@/components/HeroCarousel/HeroCarousel';
 import { getTrendingArticles, getArticles, getMultimedia } from '@/lib/api';
 import './page.css';
 
+// Revalidation toutes les 60s (les articles listés changent fréquemment)
+export const revalidate = 60;
+
 /**
  * Page d'Accueil — L'Encre
  * 
@@ -82,6 +85,7 @@ export default async function HomePage() {
                 {mainArticles.length > 0 ? (
                   <>
                     <ArticleCard article={mainArticles[0]} variant="hero" />
+                    {/* Encart publicitaire — Désactivé temporairement
                     <div className="home__partner-ad">
                       <div className="home__partner-ad-content">
                         <span className="home__partner-ad-label">Espace Partenaire</span>
@@ -90,6 +94,7 @@ export default async function HomePage() {
                         <a href="#" className="home__partner-ad-button">En savoir plus</a>
                       </div>
                     </div>
+                    */}
                   </>
                 ) : (
                   <p style={{ color: 'rgba(255,255,255,0.5)', padding: '2rem' }}>Aucun article à la une.</p>

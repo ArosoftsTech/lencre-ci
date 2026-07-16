@@ -2,7 +2,8 @@ import Image from 'next/image';
 import { getMultimedia } from '@/lib/api';
 import '../page.css';
 
-export const revalidate = 60;
+// Revalidation toutes les 5 minutes (le contenu multimédia change moins souvent)
+export const revalidate = 300;
 
 export default async function VideoAudioPage() {
   const [vidRes, audRes] = await Promise.all([

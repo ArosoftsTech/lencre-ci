@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { adminFetch } from '@/lib/auth';
-import ConfirmModal from '@/components/admin/ConfirmModal';
+import ConfirmModal from '@/components/shared/ConfirmModal';
 
 interface Article {
   id: number;
@@ -30,7 +30,7 @@ export default function AdminArticlesPage() {
 
   const loadArticles = async () => {
     try {
-      const res = await adminFetch('/articles?per_page=50');
+      const res = await adminFetch('/articles/admin?per_page=50');
       const data = await res.json();
       setArticles(data.data || []);
     } catch (err) {
@@ -49,8 +49,13 @@ export default function AdminArticlesPage() {
     
     setIsDeleting(true);
     try {
-      await adminFetch(`/articles/${articleToDelete.id}`, { method: 'DELETE' });
-      setArticles(articles.filter(a => a.id !== articleToDelete.id));
+      const res = await adminFetch(`/articles/${articleToDelete.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || err.message || 'Une erreur est survenue lors de la suppression.');
+      } else {
+        setArticles(articles.filter(a => a.id !== articleToDelete.id));
+      }
       setDeleteModalOpen(false);
       setArticleToDelete(null);
     } catch (err) {

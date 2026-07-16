@@ -55,7 +55,15 @@ export const uploadMedia = async (req: AuthRequest, res: Response) => {
       return res.status(403).json({ error: 'Quota de stockage dépassé' });
     }
 
-    const filename = `${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`;
+    // Normalisation du nom de fichier : suppression des accents, remplacement des
+    // caractères spéciaux par des underscores pour éviter les rejets en production.
+    const sanitizedName = file.originalname
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')   // supprimer les accents
+      .replace(/[^a-zA-Z0-9._-]/g, '_')  // remplacer les caractères spéciaux
+      .replace(/_+/g, '_')               // réduire les underscores consécutifs
+      .replace(/^_|_$/g, '');            // nettoyer les extrémités
+    const filename = `${Date.now()}_${sanitizedName}`;
     const filePath = `redacteurs/user_${user.id}/${filename}`;
 
     const { error } = await supabase.storage

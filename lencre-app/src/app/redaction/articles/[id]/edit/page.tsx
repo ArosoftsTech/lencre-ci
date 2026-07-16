@@ -1,7 +1,8 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import RedactionArticleForm from '@/components/redaction/ArticleForm';
+import ArticleForm from '@/components/shared/ArticleForm';
+import { redactionFetch } from '@/lib/redactionAuth';
 
 export default function RedactionEditArticlePage() {
   const params = useParams();
@@ -12,7 +13,12 @@ export default function RedactionEditArticlePage() {
       <div className="cms-header">
         <h1>Brouillon d'article</h1>
       </div>
-      <RedactionArticleForm articleId={articleId} />
+      <ArticleForm
+        articleId={articleId}
+        mode="redaction"
+        fetchFn={(endpoint, options) => redactionFetch(`/redaction${endpoint}`, options)}
+        redirectPath="/redaction/articles"
+      />
     </div>
   );
 }

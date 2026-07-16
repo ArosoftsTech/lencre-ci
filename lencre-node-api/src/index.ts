@@ -1,6 +1,13 @@
+import dotenv from "dotenv";
+import path from "path";
+
+// Forcer le répertoire de travail vers la racine du dossier API et charger le .env
+// Cela doit être exécuté en premier, avant l'importation de tout autre fichier/routeur !
+process.chdir(path.join(__dirname, ".."));
+dotenv.config({ path: path.join(__dirname, "../.env") });
+
 import express, { Request, Response } from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 
 // Import Routes
 import publicCategoryRoutes from "./routes/public/categoryRoutes";
@@ -13,8 +20,7 @@ import authRoutes from "./routes/auth/authRoutes";
 import adminRoutes from "./routes/admin/adminRoutes";
 import redactionRoutes from "./routes/redaction/redactionRoutes";
 import redactionAuthRoutes from "./routes/redaction/authRoutes";
-
-dotenv.config();
+import redactionAIRoutes from "./routes/redaction/aiRoutes";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -33,6 +39,7 @@ app.use("/api/v1/auth", authRoutes);
 // ===== Protected Routes (Admin & Redaction) =====
 app.use("/api/v1", adminRoutes);
 app.use("/api/v1/redaction/auth", redactionAuthRoutes);
+app.use("/api/v1/redaction/ai", redactionAIRoutes);
 app.use("/api/v1/redaction", redactionRoutes);
 
 // ===== Routes Publiques (identiques à l'ancien Laravel) =====

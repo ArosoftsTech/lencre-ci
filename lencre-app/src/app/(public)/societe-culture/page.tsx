@@ -2,6 +2,7 @@ import { getArticles } from '@/lib/api';
 import ArticleCard from '@/components/ArticleCard/ArticleCard';
 import '../page.css';
 
+// Revalidation toutes les 60s
 export const revalidate = 60;
 
 export default async function SocieteCulturePage() {
@@ -28,6 +29,7 @@ export default async function SocieteCulturePage() {
           {allArticles.length > 0 && (
             <>
               <ArticleCard article={allArticles[0]} variant="hero" />
+              {/* Encart publicitaire — Désactivé temporairement
               <div className="home__partner-ad">
                 <div className="home__partner-ad-content">
                   <span className="home__partner-ad-label">Espace Partenaire</span>
@@ -36,6 +38,7 @@ export default async function SocieteCulturePage() {
                   <a href="#" className="home__partner-ad-button">En savoir plus</a>
                 </div>
               </div>
+              */}
             </>
           )}
         </div>

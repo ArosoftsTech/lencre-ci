@@ -493,6 +493,36 @@
   color: #fff;
   border-color: #0D1B2A;
 }
+/* Séparateur de groupes dans la toolbar */
+.tiptap-editor__toolbar-separator {
+  display: inline-block;
+  width: 1px;
+  height: 22px;
+  background: #d0d3d8;
+  margin: 0 4px;
+  align-self: center;
+}
+/* Bouton d'upload inline (label déguisé en bouton) */
+.tiptap-editor__upload-btn {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #555;
+  transition: all 0.15s;
+  user-select: none;
+}
+.tiptap-editor__upload-btn:hover {
+  background: #e8eaed;
+}
+.tiptap-editor__upload-btn--loading {
+  opacity: 0.6;
+  cursor: wait;
+}
 .tiptap-editor .ProseMirror {
   padding: 1rem;
   min-height: 300px;
@@ -521,6 +551,17 @@
   max-width: 100%;
   border-radius: 8px;
   margin: 1rem 0;
+}
+.tiptap-editor .ProseMirror a,
+.tiptap-editor .ProseMirror a.editor-link {
+  color: #C1121F;
+  font-weight: 700;
+  text-decoration: underline;
+  transition: color 0.15s;
+}
+.tiptap-editor .ProseMirror a:hover,
+.tiptap-editor .ProseMirror a.editor-link:hover {
+  color: #2563eb;
 }
 
 /* Media gallery */

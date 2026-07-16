@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { supabase } from '../../supabase';
 import { AuthRequest } from '../../middleware/auth';
 import slugify from 'slugify';
+import { triggerRevalidation } from '../../utils/revalidation';
 
 export const getMyMultimedia = async (req: AuthRequest, res: Response) => {
   try {
@@ -75,7 +76,117 @@ export const createMultimedia = async (req: AuthRequest, res: Response) => {
       .single() as any);
 
     if (error) throw error;
+
+    // Revalidation ISR
+    if (data?.status === 'review_pending') {
+      triggerRevalidation({ tags: ['multimedia'] });
+    }
+
     res.status(201).json(data);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const getMultimediaById = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user;
+    const { id } = req.params;
+
+    const { data, error } = await (supabase
+      .from('multimedia')
+      .select('*')
+      .eq('id', parseInt(id as string))
+      .eq('author_id', user.id)
+      .single() as any);
+
+    if (error || !data) {
+      return res.status(404).json({ error: 'Média non trouvé' });
+    }
+
+    res.json(data);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const updateMultimedia = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user;
+    const { id } = req.params;
+    const updates = { ...req.body };
+
+    // Verify ownership
+    const { data: existing } = await (supabase
+      .from('multimedia')
+      .select('author_id, status')
+      .eq('id', parseInt(id as string))
+      .single() as any);
+
+    if (!existing || existing.author_id !== user.id) {
+      return res.status(404).json({ error: 'Média non trouvé' });
+    }
+
+    updates.updated_at = new Date().toISOString();
+    delete updates.id;
+    delete updates.author_id;
+    delete updates.created_at;
+
+    const { data, error } = await (supabase
+      .from('multimedia')
+      .update(updates)
+      .eq('id', parseInt(id as string))
+      .select()
+      .single() as any);
+
+    if (error) throw error;
+
+    // Revalidation ISR
+    if (data?.status === 'review_pending') {
+      triggerRevalidation({ tags: ['multimedia'] });
+    }
+
+    res.json(data);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const submitMultimedia = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user;
+    const { id } = req.params;
+
+    const { data: existing } = await (supabase
+      .from('multimedia')
+      .select('author_id, status')
+      .eq('id', parseInt(id as string))
+      .single() as any);
+
+    if (!existing || existing.author_id !== user.id) {
+      return res.status(404).json({ error: 'Média non trouvé' });
+    }
+
+    if (existing.status === 'review_pending') {
+      return res.status(400).json({ error: 'Média déjà soumis pour relecture' });
+    }
+
+    const { data, error } = await (supabase
+      .from('multimedia')
+      .update({
+        status: 'review_pending',
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', parseInt(id as string))
+      .select()
+      .single() as any);
+
+    if (error) throw error;
+
+    // Revalidation ISR
+    triggerRevalidation({ tags: ['multimedia'] });
+
+    res.json({ message: 'Média soumis pour relecture', data });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -93,6 +204,10 @@ export const deleteMultimedia = async (req: AuthRequest, res: Response) => {
       .eq('author_id', user.id);
 
     if (error) throw error;
+
+    // Revalidation ISR
+    triggerRevalidation({ tags: ['multimedia'] });
+
     res.json({ message: 'Média supprimé' });
   } catch (error: any) {
     res.status(500).json({ error: error.message });

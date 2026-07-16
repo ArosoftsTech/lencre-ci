@@ -326,3 +326,38 @@ h4 { font-size: var(--fs-lg); }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--rouge-profond);
 }
+
+/* --------------------------------------------------------------------------
+   AI Assist Button Styles
+   -------------------------------------------------------------------------- */
+.ai-assist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+}
+
+.ai-assist-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+  filter: brightness(1.1);
+}
+
+.ai-assist-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: #9ca3af;
+}
+
+.ai-assist-btn:active:not(:disabled) {
+  transform: translateY(0);
+}

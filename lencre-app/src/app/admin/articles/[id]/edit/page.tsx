@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import ArticleForm from '@/components/admin/ArticleForm';
+import ArticleForm from '@/components/shared/ArticleForm';
 
 export default function EditArticlePage() {
   const params = useParams();

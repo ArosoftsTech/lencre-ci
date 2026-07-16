@@ -26,7 +26,7 @@ async function testFullChain() {
         console.log("Premier titre:", articlesRes.data.data[0].title);
 
         console.log("\n--- 4. Test Dashboard Admin ---");
-        const dashRes = await axios.get(`${API_URL}/admin/dashboard/stats`, {
+        const dashRes = await axios.get(`${API_URL}/dashboard/stats`, {
             headers: { Authorization: `Bearer ${token}` }
         });
         console.log("✅ Stats Dashboard récupérées.");

@@ -474,16 +474,56 @@
     display: flex;
   }
 
-  .header__nav-primary,
   .header__nav-secondary {
     display: none;
   }
 
-  .header__mobile-menu {
-    /* La visibilité est gérée par la classe --open */
+  .header__nav-primary {
+    display: flex !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background-color: var(--text-white) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    width: 100%;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .header__nav-inner {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 var(--space-md);
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+
+  .header__nav-inner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .header__nav-links {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 0;
+  }
+
+  .header__nav-link {
+    font-size: 0.9rem;
+    padding: 0.75rem 0.8rem;
+  }
+
+  .header__nav-link::after {
+    bottom: 2px;
+    height: 2px;
   }
 
   .header__logo-img {
     max-height: 32px;
   }
 }
+
+
+

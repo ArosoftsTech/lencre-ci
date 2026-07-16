@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 
-dotenv.config();
+import path from "path";
+dotenv.config({ path: path.join(__dirname, "../.env") });
 
 // Nous utiliserons la Service Role Key coté backend pour bypasser les RLS (Row Level Security)
 // si nécessaire pour des opérations d'administration.

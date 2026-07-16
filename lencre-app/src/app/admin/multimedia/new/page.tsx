@@ -1,4 +1,4 @@
-import MultimediaForm from '@/components/admin/MultimediaForm';
+import MultimediaForm from '@/components/shared/MultimediaForm';
 
 export default function AdminNewMultimediaPage() {
   return (

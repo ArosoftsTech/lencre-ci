@@ -1,6 +1,6 @@
 'use client';
 
-import MultimediaForm from '@/components/admin/MultimediaForm';
+import MultimediaForm from '@/components/shared/MultimediaForm';
 import { redactionFetch } from '@/lib/redactionAuth';
 
 export default function RedactionNewMultimediaPage() {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/auth';
-import ConfirmModal from '@/components/admin/ConfirmModal';
+import ConfirmModal from '@/components/shared/ConfirmModal';
 
 interface Category {
   id: number;

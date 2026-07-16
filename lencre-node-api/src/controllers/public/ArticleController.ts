@@ -5,11 +5,12 @@ import { supabase } from '../../supabase';
 export const getArticles = async (req: Request, res: Response) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
-    const perPage = 15;
+    const perPage = parseInt(req.query.per_page as string) || 15;
 
     let query = supabase
       .from('articles')
-      .select('*, category:categories(*), author:users(id, name, email, role, bio)', { count: 'exact' }) as any;
+      .select('*, category:categories(*), author:users(id, name, email, role, bio)', { count: 'exact' })
+      .eq('status', 'published') as any;
 
     // Filtre par catégorie (slug)
     if (req.query.category) {
@@ -28,9 +29,7 @@ export const getArticles = async (req: Request, res: Response) => {
       query = query.eq('author_id', parseInt(req.query.author_id as string));
     }
 
-    if (req.query.status) {
-      query = query.eq('status', req.query.status as string);
-    }
+
 
     if (req.query.search) {
       const search = req.query.search as string;
@@ -66,6 +65,7 @@ export const getTrendingArticles = async (req: Request, res: Response) => {
     const { data, error } = await (supabase
       .from('articles')
       .select('*, category:categories(*), author:users(id, name, email, role, bio)') as any)
+      .eq('status', 'published')
       .eq('is_trending', true)
       .order('created_at', { ascending: false })
       .limit(5);
@@ -86,6 +86,7 @@ export const getArticleBySlug = async (req: Request, res: Response) => {
       .from('articles')
       .select('*, category:categories(*), author:users(id, name, email, role, bio)') as any)
       .eq('slug', slug)
+      .eq('status', 'published')
       .single();
 
     if (error || !data) {
