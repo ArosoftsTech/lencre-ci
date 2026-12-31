@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { isAuthenticated, getUser, logout } from '@/lib/auth';
 import NotificationBell from '@/components/admin/NotificationBell';
+import { useNotifications } from '@/hooks/useNotifications';
 import './admin.css';
 
 interface User {
@@ -19,6 +20,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [user, setUser] = useState<User | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const isLoginPage = pathname === '/admin/login';
+  const { pendingArticlesCount } = useNotifications();
 
   useEffect(() => {
     if (isLoginPage) return;
@@ -48,10 +50,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navItems = [
     { label: 'Dashboard', href: '/admin', icon: '📊' },
     { label: 'Articles', href: '/admin/articles', icon: '📝' },
-    { label: 'Validation', href: '/admin/validation', icon: '⚖️' },
+    {
+      label: 'En attente de validation',
+      href: '/admin/validation',
+      icon: '⚖️',
+      badge: pendingArticlesCount,
+    },
     { label: 'Multimédia', href: '/admin/multimedia', icon: '🎬' },
-    // { label: 'Offres d\'emploi', href: '/admin/job-offers', icon: '💼' }, // Désactivé — section offres d'emploi supprimée
-    // { label: 'Entreprises', href: '/admin/companies', icon: '🏢' },       // Désactivé — section offres d'emploi supprimée
     { label: 'Rédacteurs', href: '/admin/users', icon: '👥' },
     { label: 'Catégories', href: '/admin/categories', icon: '📂' },
     { label: 'Médias', href: '/admin/media', icon: '🖼️' },
@@ -86,6 +91,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               <span className="admin__sidebar-link-icon">{item.icon}</span>
               <span className="admin__sidebar-link-label">{item.label}</span>
+              {typeof item.badge === 'number' && item.badge > 0 && (
+                <span
+                  className="admin__sidebar-pill"
+                  aria-label={`${item.badge} article(s) en attente de validation`}
+                >
+                  {item.badge}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
@@ -112,7 +125,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           <div className="admin__topbar-right" style={{ display: 'flex', alignItems: 'center' }}>
             <NotificationBell />
-            
+
             <div className="admin__topbar-user">
               <div className="admin__topbar-avatar">
                 {user.name.substring(0, 2).toUpperCase()}

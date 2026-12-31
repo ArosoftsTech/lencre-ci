@@ -1,7 +1,23 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ArticleForm from './ArticleForm';
+
+beforeAll(() => {
+  if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+    Range.prototype.getClientRects = () =>
+      ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList;
+    Range.prototype.getBoundingClientRect = () =>
+      ({ top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
+  }
+  if (typeof Element !== 'undefined' && !Element.prototype.getClientRects) {
+    Element.prototype.getClientRects = () =>
+      ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList;
+  }
+  if (typeof document !== 'undefined' && !document.elementFromPoint) {
+    document.elementFromPoint = () => null;
+  }
+});
 
 // Shared router mock so tests can assert on push calls
 const mockRouterPush = vi.fn();
@@ -656,11 +672,19 @@ async function fillFormBasics(user: ReturnType<typeof userEvent.setup>) {
 
   const select = screen.getByRole('combobox');
   await user.selectOptions(select, '2'); // Économie
+
+  const editorTextbox = screen
+    .getAllByRole('textbox')
+    .find((el) => el.classList.contains('ProseMirror'));
+  if (!editorTextbox) throw new Error('TipTap editor textbox not found');
+  await user.click(editorTextbox);
+  await user.type(editorTextbox, 'Contenu de test pour la validation du formulaire.');
 }
 
 describe('ArticleForm — Soumission mode Admin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAdminFetch.mockReset();
   });
 
   it('envoie une requête POST pour un nouvel article', async () => {
@@ -792,6 +816,7 @@ describe('ArticleForm — Soumission mode Admin', () => {
 describe('ArticleForm — Soumission mode Rédaction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAdminFetch.mockReset();
   });
 
   it('enregistre un brouillon (submit_for_review = false)', async () => {

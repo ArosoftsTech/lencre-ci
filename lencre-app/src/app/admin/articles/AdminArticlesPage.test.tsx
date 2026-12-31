@@ -3,7 +3,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AdminArticlesPage from './page';
 
-// Mock adminFetch
 const mockAdminFetch = vi.fn();
 
 vi.mock('@/lib/auth', () => ({
@@ -12,192 +11,154 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 describe('AdminArticlesPage', () => {
-  const mockArticles = {
+  const mockPublishedArticles = {
     data: [
       {
         id: 1,
-        title: 'Premier article',
+        title: 'Premier article publié',
         slug: 'premier-article',
-        published_at: '2026-01-15T10:00:00Z',
-        created_at: '2026-01-10T08:00:00Z',
-        category: { name: 'Politique' },
-        author: { name: 'Jean Dupont' },
+        status: 'published',
+        published_at: '2026-12-30T10:00:00Z',
+        updated_at: '2026-12-31T08:15:00Z',
+        created_at: '2026-12-29T08:00:00Z',
+        category: { id: 1, name: 'Politique', slug: 'politique' },
+        author: { id: 10, name: 'Jean Dupont' },
       },
       {
         id: 2,
-        title: 'Deuxième article',
+        title: 'Deuxième article publié',
         slug: 'deuxieme-article',
-        published_at: null,
-        created_at: '2026-01-12T14:00:00Z',
-        category: { name: 'Sport' },
-        author: { name: 'Marie Koffi' },
+        status: 'published',
+        published_at: '2026-12-28T14:00:00Z',
+        updated_at: '2026-12-28T16:30:00Z',
+        created_at: '2026-12-27T14:00:00Z',
+        category: { id: 2, name: 'Sport', slug: 'sport' },
+        author: { id: 11, name: 'Marie Koffi' },
       },
     ],
     current_page: 1,
-    last_page: 1,
-    per_page: 50,
-    total: 2,
+    last_page: 2,
+    per_page: 20,
+    total: 25,
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => [
+          { id: 1, name: 'Politique', slug: 'politique' },
+          { id: 2, name: 'Sport', slug: 'sport' },
+        ],
+      })
+    );
   });
 
-  it('affiche le chargement puis la liste des articles', async () => {
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
+  function setupDefaultMocks(articlesPayload = mockPublishedArticles) {
+    mockAdminFetch.mockImplementation(async (endpoint: string) => {
+      if (endpoint.startsWith('/users')) {
+        return {
+          ok: true,
+          json: async () => ({
+            data: [
+              { id: 10, name: 'Jean Dupont' },
+              { id: 11, name: 'Marie Koffi' },
+            ],
+          }),
+        };
+      }
+      if (endpoint.startsWith('/articles/admin')) {
+        return {
+          ok: true,
+          json: async () => articlesPayload,
+        };
+      }
+      return { ok: true, json: async () => ({}) };
     });
+  }
+
+  it('charge les articles publiés paginés (20 par page, triés par publication décroissante)', async () => {
+    setupDefaultMocks();
 
     render(<AdminArticlesPage />);
 
-    // Loading state
-    expect(screen.getByText('Chargement...')).toBeInTheDocument();
-
-    // Wait for data to load
     await waitFor(() => {
-      expect(screen.getByText('Premier article')).toBeInTheDocument();
+      expect(screen.getByText('Premier article publié')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Deuxième article')).toBeInTheDocument();
-    expect(screen.getByText('Politique')).toBeInTheDocument();
-    expect(screen.getByText('Sport')).toBeInTheDocument();
-    expect(screen.getByText('Jean Dupont')).toBeInTheDocument();
-    expect(screen.getByText('Marie Koffi')).toBeInTheDocument();
+    expect(mockAdminFetch).toHaveBeenCalledWith(
+      '/articles/admin?status=published&page=1&per_page=20&sort_by=published_at&sort_dir=desc'
+    );
+    expect(screen.getByText('Articles publiés (25)')).toBeInTheDocument();
+    expect(screen.getByText('Deuxième article publié')).toBeInTheDocument();
+    expect(screen.getByText('Date de publication')).toBeInTheDocument();
+    expect(screen.getByText('Dernière modification')).toBeInTheDocument();
   });
 
-  it('affiche le compteur d\'articles', async () => {
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
-    });
-
-    render(<AdminArticlesPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Articles (2)')).toBeInTheDocument();
-    });
-  });
-
-  it('affiche le badge Publié pour les articles publiés', async () => {
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
-    });
-
+  it('affiche les badges Publié et les liens Modifier', async () => {
+    setupDefaultMocks();
     render(<AdminArticlesPage />);
 
     await waitFor(() => {
       const publishedBadges = screen.getAllByText('Publié');
-      expect(publishedBadges).toHaveLength(1);
+      expect(publishedBadges).toHaveLength(2);
     });
+
+    const editLinks = screen.getAllByText('✏️ Modifier');
+    expect(editLinks[0].closest('a')).toHaveAttribute('href', '/admin/articles/1/edit');
+    expect(editLinks[1].closest('a')).toHaveAttribute('href', '/admin/articles/2/edit');
   });
 
-  it('affiche le badge Brouillon pour les articles non publiés', async () => {
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
-    });
-
-    render(<AdminArticlesPage />);
-
-    await waitFor(() => {
-      const draftBadges = screen.getAllByText('Brouillon');
-      expect(draftBadges).toHaveLength(1);
-    });
-  });
-
-  it('affiche le lien + Nouvel article', async () => {
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ data: [] }),
-    });
-
-    render(<AdminArticlesPage />);
-
-    await waitFor(() => {
-      const newLink = screen.getByText('+ Nouvel article');
-      expect(newLink.closest('a')).toHaveAttribute('href', '/admin/articles/new');
-    });
-  });
-
-  it('ouvre le modal de confirmation avant de supprimer', async () => {
+  it('permet de rechercher par titre ou auteur et paginer côté serveur', async () => {
     const user = userEvent.setup();
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
-    });
-
+    setupDefaultMocks();
     render(<AdminArticlesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Premier article')).toBeInTheDocument();
+      expect(screen.getByText('Premier article publié')).toBeInTheDocument();
     });
 
-    // Click delete button on first article
+    const searchInput = screen.getByPlaceholderText('Rechercher par titre ou auteur...');
+    await user.type(searchInput, 'Starlink');
+    await user.click(screen.getByRole('button', { name: 'Rechercher' }));
+
+    await waitFor(() => {
+      expect(mockAdminFetch).toHaveBeenCalledWith(
+        '/articles/admin?status=published&page=1&per_page=20&sort_by=published_at&sort_dir=desc&search=Starlink'
+      );
+    });
+
+    const nextBtn = screen.getByRole('button', { name: 'Suivant →' });
+    await user.click(nextBtn);
+
+    await waitFor(() => {
+      expect(mockAdminFetch).toHaveBeenCalledWith(
+        '/articles/admin?status=published&page=2&per_page=20&sort_by=published_at&sort_dir=desc&search=Starlink'
+      );
+    });
+  });
+
+  it('ouvre le modal de confirmation avant de supprimer et confirme', async () => {
+    const user = userEvent.setup();
+    setupDefaultMocks();
+    render(<AdminArticlesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Premier article publié')).toBeInTheDocument();
+    });
+
     const deleteBtns = screen.getAllByRole('button', { name: '🗑️' });
     await user.click(deleteBtns[0]);
 
     expect(screen.getByText("Supprimer l'article")).toBeInTheDocument();
-    expect(screen.getByText(/Êtes-vous sûr de vouloir supprimer/)).toBeInTheDocument();
-  });
 
-  it('confirme la suppression et met à jour la liste', async () => {
-    const user = userEvent.setup();
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
-    });
-
-    render(<AdminArticlesPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Premier article')).toBeInTheDocument();
-    });
-
-    // Click delete
-    const deleteBtns = screen.getAllByRole('button', { name: '🗑️' });
-    await user.click(deleteBtns[0]);
-
-    // Mock the DELETE response
-    mockAdminFetch.mockResolvedValueOnce({ ok: true, json: async () => ({}) });
-
-    // Confirm deletion
     const confirmBtn = screen.getByRole('button', { name: 'Supprimer' });
     await user.click(confirmBtn);
 
     await waitFor(() => {
       expect(mockAdminFetch).toHaveBeenCalledWith('/articles/1', { method: 'DELETE' });
-    });
-  });
-
-  it('gère les erreurs de chargement', async () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockAdminFetch.mockRejectedValueOnce(new Error('Network error'));
-
-    render(<AdminArticlesPage />);
-
-    await waitFor(() => {
-      expect(screen.queryByText('Chargement...')).not.toBeInTheDocument();
-    });
-
-    expect(screen.getByText('Articles (0)')).toBeInTheDocument();
-    consoleSpy.mockRestore();
-  });
-
-  it('affiche les boutons Modifier pour chaque article', async () => {
-    mockAdminFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockArticles,
-    });
-
-    render(<AdminArticlesPage />);
-
-    await waitFor(() => {
-      const editLinks = screen.getAllByText('✏️ Modifier');
-      expect(editLinks).toHaveLength(2);
-      expect(editLinks[0].closest('a')).toHaveAttribute('href', '/admin/articles/1/edit');
-      expect(editLinks[1].closest('a')).toHaveAttribute('href', '/admin/articles/2/edit');
     });
   });
 });

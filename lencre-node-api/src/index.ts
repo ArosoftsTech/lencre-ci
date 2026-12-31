@@ -15,6 +15,7 @@ import publicArticleRoutes from "./routes/public/articleRoutes";
 import publicJobOfferRoutes from "./routes/public/jobOfferRoutes";
 import publicMultimediaRoutes from "./routes/public/multimediaRoutes";
 import publicCompanyProfileRoutes from "./routes/public/companyProfileRoutes";
+import publicNewsletterRoutes from "./routes/public/newsletterRoutes";
 
 import authRoutes from "./routes/auth/authRoutes";
 import adminRoutes from "./routes/admin/adminRoutes";
@@ -48,6 +49,7 @@ app.use("/api/v1/articles", publicArticleRoutes);
 app.use("/api/v1/job-offers", publicJobOfferRoutes);
 app.use("/api/v1/multimedia", publicMultimediaRoutes);
 app.use("/api/v1/company-profiles", publicCompanyProfileRoutes);
+app.use("/api/v1/newsletter", publicNewsletterRoutes);
 
 app.listen(PORT, () => {
   console.log(`✅ Serveur démarré sur http://localhost:${PORT}`);

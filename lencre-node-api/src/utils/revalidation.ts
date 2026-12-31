@@ -22,12 +22,21 @@ export async function triggerRevalidation(options: {
   tags?: string[];
   paths?: string[];
 }): Promise<void> {
-  const revalidationUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3005';
-  const revalidationSecret = process.env.REVALIDATION_SECRET || 'lencre-revalidation-secret';
+  const revalidationUrl = (
+    process.env.FRONTEND_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    'http://localhost:3005'
+  ).replace(/\/$/, '');
+  const revalidationSecret = process.env.REVALIDATION_SECRET;
 
   // Ne rien faire en développement local si l'app Next.js n'est pas en cours d'exécution
   if (process.env.NODE_ENV === 'development') {
     console.log('[Revalidation] Skipped in development mode');
+    return;
+  }
+
+  if (!revalidationSecret) {
+    console.warn('[Revalidation] REVALIDATION_SECRET non configuré, revalidation ignorée.');
     return;
   }
 
