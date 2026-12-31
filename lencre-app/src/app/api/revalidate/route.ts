@@ -17,7 +17,14 @@ export async function POST(request: NextRequest) {
   try {
     // Vérifier le token secret
     const token = request.headers.get('x-revalidation-token');
-    const expectedToken = process.env.REVALIDATION_SECRET || 'lencre-revalidation-secret';
+    const expectedToken = process.env.REVALIDATION_SECRET;
+
+    if (!expectedToken) {
+      return NextResponse.json(
+        { error: 'REVALIDATION_SECRET non configuré.' },
+        { status: 500 }
+      );
+    }
 
     if (token !== expectedToken) {
       return NextResponse.json(

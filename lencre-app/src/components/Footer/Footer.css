@@ -112,9 +112,49 @@
   text-align: center;
 }
 
-.footer__btn:hover {
+.footer__btn:hover:not(:disabled) {
   background-color: #edbb00;
   transform: translateY(-1px);
+}
+
+.footer__btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.footer__hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footer__feedback {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  margin-top: 0.25rem;
+}
+
+.footer__feedback--success {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.footer__feedback--info {
+  background-color: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.footer__feedback--error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
 }
 
 /* Socials */

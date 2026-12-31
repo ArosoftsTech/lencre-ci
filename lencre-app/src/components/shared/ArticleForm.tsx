@@ -277,6 +277,9 @@ export default function ArticleForm({
   const [categories, setCategories] = useState<Category[]>([]);
   const [saving, setSaving] = useState(false);
   const [autoSlug, setAutoSlug] = useState(!articleId);
+  const [allowSlugEdit, setAllowSlugEdit] = useState(!articleId);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [publishedAt, setPublishedAt] = useState<string | null>(null);
 
   // Redaction-only state
   const [articleStatus, setArticleStatus] = useState('draft');
@@ -337,6 +340,8 @@ export default function ArticleForm({
           setAudioUrl(article.audio_url || '');
           setIsTrending(!!article.is_trending);
           setIsUrgent(!!article.is_urgent);
+          setUpdatedAt(article.updated_at || null);
+          setPublishedAt(article.published_at || null);
 
           if (isRedaction) {
             setMetaTitle(article.meta_title || '');
@@ -392,12 +397,15 @@ export default function ArticleForm({
 
     const body: Record<string, unknown> = {
       title: title.trim(),
-      slug,
       excerpt,
       content: rawContent,
       category_id: parseInt(categoryId),
       featured_image: featuredImage || `https://picsum.photos/seed/${slug}/800/450`,
     };
+
+    if (!articleId || allowSlugEdit) {
+      body.slug = slug;
+    }
 
     // Admin-only flags
     if (!isRedaction) {
@@ -515,6 +523,23 @@ export default function ArticleForm({
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); handleSubmit(isRedaction ? false : undefined); }} className="cms-form">
+      {articleId && (updatedAt || publishedAt) && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '0.75rem 1rem', borderRadius: 8, marginBottom: '1.5rem', fontSize: '0.85rem', color: '#475569' }}>
+          {publishedAt && (
+            <span>
+              <strong>Date de publication :</strong>{' '}
+              {new Date(publishedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
+          {updatedAt && (
+            <span>
+              <strong>Dernière modification :</strong>{' '}
+              {new Date(updatedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Redaction-only: Review / AI banners */}
       {isRedaction && latestReview && ['rejected', 'edit_requested'].includes(articleStatus) && (
         <div style={{ background: '#fffbeb', borderLeft: '4px solid #d97706', padding: '1rem', marginBottom: '1.5rem', borderRadius: 4 }}>
@@ -571,11 +596,24 @@ export default function ArticleForm({
         {/* SLUG + CATEGORY */}
         <div className="cms-form__row">
           <div className="cms-form__group">
-            <label className="cms-form__label">Slug *</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
+              <label className="cms-form__label" style={{ marginBottom: 0 }}>Slug (URL) *</label>
+              {articleId && (
+                <button
+                  type="button"
+                  onClick={() => setAllowSlugEdit((prev) => !prev)}
+                  style={{ fontSize: '0.75rem', color: '#2563eb', textDecoration: 'underline' }}
+                >
+                  {allowSlugEdit ? 'Verrouiller le slug' : 'Modifier le slug'}
+                </button>
+              )}
+            </div>
             <input
               className="cms-form__input"
               value={slug}
               onChange={(e) => { setSlug(e.target.value); setAutoSlug(false); }}
+              readOnly={Boolean(articleId && !allowSlugEdit)}
+              style={articleId && !allowSlugEdit ? { background: '#f8fafc', color: '#64748b' } : undefined}
               required
             />
           </div>

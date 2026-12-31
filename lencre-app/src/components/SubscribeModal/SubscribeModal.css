@@ -168,6 +168,25 @@
   color: #9ca3af;
 }
 
+.subscribe-modal__hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subscribe-modal__error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
 /* Submit */
 .subscribe-modal__submit {
   width: 100%;

@@ -17,6 +17,7 @@ lencre-ai-service/__pycache__/
 **/.env
 .env
 *.sql
+!lencre-node-api/migrations/*.sql
 git tokken acces.txt
 
 # Keep other ignores separated in their respective folders
